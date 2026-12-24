@@ -56,6 +56,8 @@
   </section>
 </main>
 
+<div id="toast" role="status"></div>
+
 <section id="lobby" class="screen">
   <div class="card wide">
     <h2 id="lobbyTitle">Your room</h2>
@@ -68,6 +70,8 @@
       <label>Where <select id="setArea"><option value="world">Whole world</option><option value="europe">Europe</option><option value="americas">Americas</option><option value="asia">Asia and Pacific</option></select></label>
       <label>Rounds <select id="setRounds"><option>3</option><option selected>5</option><option>10</option></select></label>
       <label>Time each <select id="setTime"><option value="30">30 seconds</option><option value="60">1 minute</option><option value="120" selected>2 minutes</option><option value="0">No limit</option></select></label>
+      <label>Moving <select id="setLook"><option value="free">Walk around</option><option value="look">Look only</option><option value="still">Frozen view (hard)</option></select></label>
+      <label class="check"><input type="checkbox" id="setRush"> Rush: the first guess leaves everyone else 15 seconds</label>
     </fieldset>
     <button id="start" class="big">Start game</button>
     <p id="lobbyMsg" class="msg" role="status"></p>
@@ -76,14 +80,15 @@
 </section>
 
 <section id="game" class="screen">
-  <canvas id="pano" tabindex="0" aria-label="360 degree photo. Drag or use arrow keys to look around."></canvas>
+  <canvas id="pano" tabindex="0" aria-label="360 degree photo. Drag or use arrow keys to look around. W and S walk forward and back."></canvas>
   <div id="loading"><span>Drifting down…</span><button id="retry" hidden>Try the photo again</button></div>
   <div id="hud">
     <span id="hudRound"></span><span id="hudTime"></span><span id="hudScore"></span><span id="hudDone"></span>
-    <button class="leave">Leave</button>
+    <button id="mute" aria-pressed="false">Sound on</button><button class="leave">Leave</button>
   </div>
   <div id="compass" aria-hidden="true"><i></i></div>
   <div id="zoom"><button data-z="-12" aria-label="Zoom in">+</button><button data-z="12" aria-label="Zoom out">−</button></div>
+  <div id="walk" hidden><p role="status"></p><div class="floor"><div class="ring"></div></div><button class="back" hidden>Back to start</button></div>
   <div id="mapBox">
     <div id="map"></div>
     <div class="mapBar"><button id="mapSize">Bigger map</button><button id="guess" class="big" disabled>Place your pin</button></div>
@@ -97,6 +102,9 @@
     <h2 id="resTitle"></h2>
     <p id="resSub"></p>
     <ol id="resPlayers" class="players"></ol>
+    <p id="best" class="msg"></p>
+    <div id="recap" hidden><h3>Your rounds</h3><ol id="recapList"></ol><button id="share">Copy my result</button></div>
+    <div id="cheers" role="group" aria-label="Send a cheer"><button>Nice!</button><button>So close</button><button>No way</button><button>Rematch?</button></div>
     <button id="next" class="big"></button>
     <p id="resMsg" class="msg" role="status"></p>
     <small id="credit"></small>
@@ -107,7 +115,11 @@
 <script src="vendor/leaflet.js"></script>
 <script src="vendor/peerjs.min.js"></script>
 <script src="locations.js"></script>
+<script src="sound.js"></script>
+<script src="confetti.js"></script>
 <script src="pano.js"></script>
+<script src="move.js"></script>
+<script src="map.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

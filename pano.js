@@ -1,7 +1,7 @@
 // 360° photo viewer: draws an equirectangular photo with one WebGL2 shader.
 class Pano {
   constructor(canvas, onTurn) {
-    this.c = canvas; this.onTurn = onTurn; this.yaw = this.pitch = 0; this.fov = 85; this.token = 0;
+    this.c = canvas; this.onTurn = onTurn; this.yaw = this.pitch = 0; this.fov = 85; this.token = 0; this.frozen = false;
     const g = this.g = canvas.getContext('webgl2');
     if (!g) return;
     this.setup();
@@ -53,19 +53,19 @@ class Pano {
     g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, src);
     this.img = img; this.draw();
   }
-  load(url) {
+  load(url, keep) {   // keep: when walking, hold the pitch and zoom and turn to keep.yaw()
     if (!this.g) return Promise.reject(new Error('no-webgl'));
     const token = ++this.token;
     return new Promise((ok, no) => {
       const img = new Image(); img.crossOrigin = 'anonymous';
       const t = setTimeout(() => { no(new Error('slow')); img.src = ''; }, 30000);
-      img.onload = () => { clearTimeout(t); if (token !== this.token) return; this.yaw = this.pitch = 0; this.fov = 85; try { this.upload(img); ok(); } catch (e) { no(e); } };
+      img.onload = () => { clearTimeout(t); if (token !== this.token) return; if (keep) this.yaw = (keep.yaw() % 360 + 360) % 360; else { this.yaw = this.pitch = 0; this.fov = 85; } try { this.upload(img); ok(); } catch (e) { no(e); } };
       img.onerror = () => { clearTimeout(t); if (token === this.token) no(new Error('photo')); };
       img.src = url;
     });
   }
-  turn(x, y) { this.yaw = (this.yaw + x + 360) % 360; this.pitch = Math.max(-85, Math.min(85, this.pitch + y)); this.draw(); }
-  zoom(d) { this.fov = Math.max(25, Math.min(100, this.fov + d)); this.draw(); }
+  turn(x, y) { if (this.frozen) return; this.yaw = (this.yaw + x + 360) % 360; this.pitch = Math.max(-85, Math.min(85, this.pitch + y)); this.draw(); }
+  zoom(d) { if (this.frozen) return; this.fov = Math.max(25, Math.min(100, this.fov + d)); this.draw(); }
   draw() {
     if (this.queued) return; this.queued = true;
     requestAnimationFrame(() => {
