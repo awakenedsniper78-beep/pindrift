@@ -1,0 +1,71 @@
+:root{color-scheme:light;--plum:#4a1f3d;--red:#d5362f;--cream:#fff6e8;--sea:#21717d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{font:16px/1.5 Rubik,system-ui,sans-serif;color:var(--plum);background:#ffd9b8;overflow:hidden}
+[hidden]{display:none!important}
+.screen{display:none;position:fixed;inset:0}
+[data-screen=home] #home,[data-screen=lobby] #lobby,[data-screen=game] #game,[data-screen=result] #result{display:block}
+#home,#lobby{overflow:auto;padding:max(24px,5vh) max(16px,6vw)}
+#lobby{background:var(--sea)}
+.scene{position:fixed;inset:0;width:100%;height:100%}
+.chute{animation:sway 7s ease-in-out infinite alternate;transform-origin:750px 90px}
+@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(5deg) translateY(14px)}}
+.card{position:relative;background:var(--cream);border-radius:22px;padding:28px;width:min(100%,390px);display:grid;gap:12px}
+.card.wide{width:min(100%,560px);margin:auto}
+h1{font-weight:900;font-size:52px;line-height:1;margin:0;letter-spacing:-.03em}
+h2{font-weight:900;font-size:32px;line-height:1.1;margin:0}
+p{margin:0}small{font-size:13px}a{color:inherit}
+label{font-weight:500}
+input,select,button{font:inherit;color:inherit;min-height:46px;border-radius:12px;border:2px solid var(--plum);background:#fff;padding:0 14px}
+input,select{width:100%}
+button{font-weight:700;cursor:pointer}
+button:hover:not(:disabled){background:#ffe3cc}
+.big{background:var(--red);border-color:var(--red);color:#fff;font-size:18px;min-height:52px}
+.big:hover:not(:disabled){background:#b52b28}
+.big:disabled{background:#8b7482;border-color:#8b7482;cursor:default}
+.plain{background:none;border-color:transparent;text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid #0f93a5;outline-offset:2px}
+.row{display:flex;gap:8px;margin:0}.row input{flex:1;text-transform:uppercase}.row input::placeholder{text-transform:none}
+.msg{font-weight:500}.msg:empty{display:none}
+#invite{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+#roomCode{font-size:44px;font-weight:900;letter-spacing:.12em;line-height:1}
+fieldset{border:0;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.players{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.players li{display:flex;gap:10px;align-items:center;background:#fff;border-radius:10px;padding:8px 12px}
+.players i{width:16px;height:16px;border-radius:50%;flex:none}
+.players b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.players .off{opacity:.5}
+#game{background:#241320}
+#pano{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#pano:active{cursor:grabbing}
+#loading{position:absolute;inset:0;display:grid;place-content:center;gap:12px;color:#fff;font-size:22px;font-weight:700;background:var(--plum)}
+#loading button{color:var(--plum)}
+#hud{position:absolute;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}
+#hud>*{background:var(--cream);border:0;border-radius:12px;padding:0 14px;min-height:44px;display:flex;align-items:center;font-weight:700;font-variant-numeric:tabular-nums}
+#hud span:empty{display:none}#hud button{pointer-events:auto;margin-left:auto}
+#hudTime.low{background:var(--red);color:#fff}
+#compass{position:absolute;left:14px;top:72px;width:52px;height:52px;border-radius:50%;background:var(--cream)}
+#compass i{position:absolute;inset:0}
+#compass i::before{content:"N";position:absolute;top:0;left:0;right:0;text-align:center;font:700 14px/18px Rubik,sans-serif;color:var(--red)}
+#compass i::after{content:"";position:absolute;left:23px;top:18px;border:3px solid transparent;border-bottom:16px solid var(--red);border-top:0}
+#zoom{position:absolute;left:14px;bottom:24px;display:grid;gap:6px}#zoom button{width:46px;padding:0;font-size:22px;background:var(--cream);border:0}
+#mapBox{position:absolute;right:16px;bottom:24px;width:min(400px,44vw);height:320px;display:flex;flex-direction:column;background:var(--cream);border-radius:16px;overflow:hidden}
+#mapBox.large{width:min(900px,calc(100vw - 100px));height:min(680px,calc(100vh - 100px))}
+#map{flex:1}.leaflet-container{font:inherit;background:#aad3df;cursor:crosshair}
+.leaflet-control-attribution{font-size:11px}
+.mapBar{display:flex;gap:8px;padding:8px}.mapBar .big{flex:1}
+#mapOpen{display:none}
+.pin{width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 0 0 2px #4a1f3d}
+.truth{width:30px;height:30px;border-radius:50%;background:#fff;border:8px solid var(--red);box-shadow:0 0 0 2px #4a1f3d}
+#result{background:var(--sea)}
+#resMap{position:absolute;inset:0 380px 0 0}
+.sheet{position:absolute;right:0;top:0;bottom:0;width:380px;background:var(--cream);padding:28px 24px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+@media(max-width:700px){
+ #mapBox,#mapBox.large{display:none;inset:auto 0 0;width:100%;height:72%;border-radius:18px 18px 0 0}
+ #mapBox.open{display:flex}
+ #mapOpen{display:block;position:absolute;right:14px;bottom:24px}
+ #compass{top:calc(max(12px,env(safe-area-inset-top)) + 108px)}
+ #resMap{inset:0 0 56% 0}.sheet{width:100%;top:44%;padding:20px 16px}
+ .chute{display:none}
+}
+@media(prefers-reduced-motion:reduce){.chute{animation:none}}

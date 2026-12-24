@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pindrift</title>
+<meta name="description" content="Look around a real 360° photo, work out where on Earth it is, and drop your pin. Free, with rooms for friends.">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 31C8 20 5 16 5 11a11 11 0 0 1 22 0c0 5-3 9-11 20z' fill='%23e8443a'/%3E%3Ccircle cx='16' cy='11' r='4' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="home">
+
+<main id="home" class="screen">
+  <svg class="scene" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#ff8f6b"/><stop offset="1" stop-color="#ffd9b8"/></linearGradient>
+      <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#5fb7b5"/><stop offset="1" stop-color="#21717d"/></linearGradient>
+    </defs>
+    <path fill="url(#sky)" d="M0 0h1200v800H0z"/>
+    <circle cx="930" cy="330" r="105" fill="#fff1d6"/>
+    <path fill="#f4a58c" d="M0 470C120 380 190 350 300 410S480 330 610 400 820 340 960 410 1120 370 1200 400V800H0z"/>
+    <path fill="#c96a72" d="M0 520C90 470 200 430 330 500S560 450 640 500V800H0z"/>
+    <path fill="url(#sea)" d="M0 530C300 510 800 520 1200 505V800H0z"/>
+    <path fill="#fff1d6" opacity=".55" d="M850 540h170l-14 6H866zM825 565h215l-20 7H850zM870 592h130l-12 6H884z"/>
+    <path fill="#7d3558" d="M1200 470C1110 480 1060 540 960 580S790 650 760 800h440z"/>
+    <path fill="#9c4766" d="M1200 470C1110 480 1060 540 960 580c80-20 150-20 240-60z"/>
+    <path fill="#4a1f3d" d="M0 610C130 570 250 640 380 680S620 730 700 800H0z"/>
+    <g id="house"><path fill="#fff1d6" d="M1040 520h64v60h-64z"/><path fill="#d9b8a4" d="M1084 520h20v60h-20z"/><path fill="#e8443a" d="M1030 524l42-38 42 38z"/><path fill="#4a1f3d" d="M1056 546h14v34h-14z"/></g>
+    <g class="chute">
+      <path fill="#fff" d="M620 210a130 120 0 0 1 260 0c-20-16-45-16-65 0-20-16-45-16-65 0-20-16-45-16-65 0-20-16-45-16-65 0z"/>
+      <path fill="#e8443a" d="M685 210C690 130 725 95 750 90c25 5 60 40 65 120-20-16-45-16-65 0-20-16-45-16-65 0z"/>
+      <path fill="none" stroke="#4a1f3d" stroke-width="3" d="M620 210l122 130M685 210l60 130M815 210l-60 130M880 210L758 340"/>
+      <path fill="#e8443a" d="M750 480c-48-62-66-88-66-116a66 66 0 0 1 132 0c0 28-18 54-66 116z"/>
+      <path fill="#b52b34" d="M750 480c48-62 66-88 66-116a66 66 0 0 0-46-63c40 60 10 130-20 179z"/>
+      <circle cx="750" cy="364" r="35" fill="#fff"/>
+      <circle cx="741" cy="360" r="5" fill="#4a1f3d"/><circle cx="762" cy="360" r="5" fill="#4a1f3d"/>
+      <path d="M742 373q10 9 20 0" fill="none" stroke="#4a1f3d" stroke-width="4" stroke-linecap="round"/>
+    </g>
+  </svg>
+  <section class="card">
+    <h1>Pindrift</h1>
+    <p>You land somewhere on Earth. Look around, work out where, drop your pin.</p>
+    <label for="name">Your name</label>
+    <input id="name" maxlength="16" autocomplete="nickname" placeholder="Explorer">
+    <button id="create" class="big">Make a room</button>
+    <form id="joinForm" class="row">
+      <input id="code" maxlength="5" placeholder="Room code" aria-label="Room code" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <button id="join">Join</button>
+    </form>
+    <button id="solo" class="plain">Play on my own</button>
+    <p id="homeMsg" class="msg" role="status"></p>
+    <small>Free, no account, no ads. Photos: <a href="https://panoramax.fr" target="_blank" rel="noopener">Panoramax</a> and <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a> contributors.</small>
+  </section>
+</main>
+
+<section id="lobby" class="screen">
+  <div class="card wide">
+    <h2 id="lobbyTitle">Your room</h2>
+    <div id="invite">
+      <output id="roomCode"></output>
+      <button id="copy">Copy invite link</button>
+    </div>
+    <ul id="lobbyPlayers" class="players"></ul>
+    <fieldset id="settings">
+      <label>Where <select id="setArea"><option value="world">Whole world</option><option value="europe">Europe</option><option value="americas">Americas</option><option value="asia">Asia and Pacific</option></select></label>
+      <label>Rounds <select id="setRounds"><option>3</option><option selected>5</option><option>10</option></select></label>
+      <label>Time each <select id="setTime"><option value="30">30 seconds</option><option value="60">1 minute</option><option value="120" selected>2 minutes</option><option value="0">No limit</option></select></label>
+    </fieldset>
+    <button id="start" class="big">Start game</button>
+    <p id="lobbyMsg" class="msg" role="status"></p>
+    <button class="plain leave">Leave</button>
+  </div>
+</section>
+
+<section id="game" class="screen">
+  <canvas id="pano" tabindex="0" aria-label="360 degree photo. Drag or use arrow keys to look around."></canvas>
+  <div id="loading"><span>Drifting down…</span><button id="retry" hidden>Try the photo again</button></div>
+  <div id="hud">
+    <span id="hudRound"></span><span id="hudTime"></span><span id="hudScore"></span><span id="hudDone"></span>
+    <button class="leave">Leave</button>
+  </div>
+  <div id="compass" aria-hidden="true"><i></i></div>
+  <div id="zoom"><button data-z="-12" aria-label="Zoom in">+</button><button data-z="12" aria-label="Zoom out">−</button></div>
+  <div id="mapBox">
+    <div id="map"></div>
+    <div class="mapBar"><button id="mapSize">Bigger map</button><button id="guess" class="big" disabled>Place your pin</button></div>
+  </div>
+  <button id="mapOpen" class="big">Open map</button>
+</section>
+
+<section id="result" class="screen">
+  <div id="resMap"></div>
+  <div class="sheet">
+    <h2 id="resTitle"></h2>
+    <p id="resSub"></p>
+    <ol id="resPlayers" class="players"></ol>
+    <button id="next" class="big"></button>
+    <p id="resMsg" class="msg" role="status"></p>
+    <small id="credit"></small>
+    <button class="plain leave">Leave</button>
+  </div>
+</section>
+
+<script src="vendor/leaflet.js"></script>
+<script src="vendor/peerjs.min.js"></script>
+<script src="locations.js"></script>
+<script src="pano.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
